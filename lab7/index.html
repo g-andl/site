@@ -209,15 +209,15 @@ footer { border-top: 1px solid var(--line); padding: 30px 0; color: var(--muted)
 }
 .intro-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px }
 .intro-actions .action { margin: 0 }
-.listen-start, .listen-bar :is(button,select) { border: 1px solid #aeb9958a; color: var(--paper); background: #141b14; cursor: pointer; font: inherit }
+.listen-start, .listen-bar button { border: 1px solid #aeb9958a; color: var(--paper); background: #141b14; cursor: pointer; font: inherit }
 .listen-start { min-height: 48px; padding: 9px 16px; font-weight: 650 }
-.listen-start:hover, .listen-bar :is(button,select):hover { border-color: var(--glow); color: var(--glow) }
+.listen-start:hover, .listen-bar button:hover { border-color: var(--glow); color: var(--glow) }
 button:focus-visible { outline: 2px solid var(--glow); outline-offset: 4px }
 .listen-start[hidden], .listen-bar[hidden], .listen-bar button[hidden] { display: none }
 .listen-bar { position: fixed; z-index: 20; bottom: max(14px,env(safe-area-inset-bottom)); inset-inline: max(14px,var(--edge)); margin-inline: auto; width: min(660px,100% - 28px); padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #111911f2; border: 1px solid #87946d; box-shadow: 0 4px 28px #0008 }
 .listen-bar p { font-size: .9rem; line-height: 1.35; color: var(--muted) }
 .listen-options { display: flex; gap: 7px }
-.listen-bar :is(button,select) { min-height: 38px; padding: 5px 9px; font-size: .875rem }
+.listen-bar button { min-height: 38px; padding: 5px 9px; font-size: .875rem }
 .scene[id], .ending[id] { scroll-margin-block-end: 72px }
 #year-2041 { background: #101712 }
 .technical { background: #111a14; padding: clamp(18px,4vw,48px); border: 1px solid #77836b80 }
@@ -281,9 +281,9 @@ button:focus-visible { outline: 2px solid var(--glow); outline-offset: 4px }
 .listen-bar{padding:10px 10px 6px;column-gap:8px}
 #listen-status{font-size:.82rem}
 .listen-options{gap:4px}
-.listen-bar :is(button,select){font-size:.81rem;padding:5px 8px}
+.listen-bar button{font-size:.81rem;padding:5px 8px}
 }
-#listen-speed{min-width:64px;color:var(--glow);font-variant-numeric:tabular-nums}
+.listen-rate { display: grid; place-items: center; min-width: 46px; padding: 5px 7px; color: var(--glow); font-size: .875rem; font-variant-numeric: tabular-nums; }
 @media(max-width:480px){
   .listen-bar{grid-template-columns:1fr;gap:4px;padding-top:9px}
   .listen-bar>div:first-child{display:flex;align-items:center;gap:10px}
@@ -963,13 +963,7 @@ button:focus-visible { outline: 2px solid var(--glow); outline-offset: 4px }
 <div id="listen-controls" class="listen-bar" role="region" aria-label="Управление озвучкой" hidden>
   <div style="min-width:0"><span id="take" aria-hidden="true"></span><p id="listen-status" role="status"></p></div>
   <div class="listen-options">
-    <select id="listen-speed" aria-label="Скорость воспроизведения">
-      <option value="1">1×</option>
-      <option value="1.1">1,1×</option>
-      <option value="1.2">1,2×</option>
-      <option value="1.3" selected>1,3×</option>
-      <option value="1.5">1,5×</option>
-    </select>
+    <span class="listen-rate" title="Скорость воспроизведения">1,3×</span>
     <button id="listen-pause" type="button">Пауза</button>
     <button id="listen-stop" type="button" aria-label="Остановить" title="Остановить"></button>
   </div>
@@ -991,20 +985,17 @@ button:focus-visible { outline: 2px solid var(--glow); outline-offset: 4px }
   const patientPlastic = $('#scene-2345-record .patient-plastic');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const clock = t => Math.floor(t/60) + ':' + String(Math.floor(t%60)).padStart(2,'0');
-  const speed = $('#listen-speed');
-  let tempo = Number(speed.value);
-  function setRate(rate) {
-    tempo=rate;
-    player.preservesPitch=true;
-    player.webkitPreservesPitch=true;
-    player.defaultPlaybackRate=tempo;
-    player.playbackRate=tempo;
+  const tempo = 1.3;
+  player.preservesPitch = true;
+  player.webkitPreservesPitch = true;
+  player.defaultPlaybackRate = tempo;
+  player.playbackRate = tempo;
+  function updateClock() {
     $('#total').textContent=clock(Math.round(+slider.max/tempo));
     now.textContent=clock(Math.round(player.currentTime/tempo));
     slider.setAttribute('aria-valuetext',now.textContent+' из '+$('#total').textContent);
   }
-  setRate(tempo);
-  speed.addEventListener('change',()=>setRate(Number(speed.value)));
+  updateClock();
   let active = false, scene = -1, point = -1, dragging = false, autoLight = false, custom = false;
   function showScene(part) {
     if (!part) return;
@@ -1099,7 +1090,7 @@ button:focus-visible { outline: 2px solid var(--glow); outline-offset: 4px }
     });
   }
   player.addEventListener('loadedmetadata',()=>{
-    if(Number.isFinite(player.duration)) {slider.max=player.duration; setRate(tempo)}
+    if(Number.isFinite(player.duration)) {slider.max=player.duration; updateClock()}
   });
   player.addEventListener('timeupdate',()=>sync());
   player.addEventListener('ended',finish);
